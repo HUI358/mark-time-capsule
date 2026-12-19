@@ -347,6 +347,20 @@
     return truncate(joined, max || 46);
   }
 
+  /* ---------- 分享链接：给站内路径附加访问分享码 ----------
+   * 公网托管平台要求首次访问带 ?sharecode=…；从站内复制出去的链接（胶囊页、NFC 地址）
+   * 都带上它，另一台电脑 / 手机才能直接打开。没有分享码时原样返回。 */
+  function withShareCode(path, code) {
+    if (!path) return '';
+    if (!code) return String(path);
+    var s = String(path);
+    var hashAt = s.indexOf('#');
+    var hash = hashAt >= 0 ? s.slice(hashAt) : '';
+    var base = hashAt >= 0 ? s.slice(0, hashAt) : s;
+    if (/[?&]sharecode=/.test(base)) return s;
+    return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + encodeURIComponent(code) + hash;
+  }
+
   /* ---------- 配图参数 ---------- */
 
   function normalizeSceneId(scene) {
@@ -427,6 +441,7 @@
     validateLetter: validateLetter,
     buildShareText: buildShareText,
     buildExcerpt: buildExcerpt,
+    withShareCode: withShareCode,
     normalizeSceneId: normalizeSceneId,
     normalizeSeed: normalizeSeed,
     normalizeImageSpec: normalizeImageSpec,

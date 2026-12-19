@@ -508,6 +508,33 @@ async function run() {
     }
 
     /* ============================================================
+     * 6.5 公网分享码（?sharecode=…）：站内跳转、示例链接、NFC 地址都保留它
+     * ============================================================ */
+    console.log('\n[6.5/7] 分享码保留（公网托管）');
+    {
+      const SCODE = 'TESTCODE2026';
+      const sctx = await browser.newContext({ viewport: DESKTOP, locale: 'zh-CN' });
+      const sp = await sctx.newPage();
+      wire(sp, 'share', errors);
+      await sp.goto(base + '/?sharecode=' + SCODE, { waitUntil: 'domcontentloaded' });
+      await sp.waitForFunction((code) => {
+        const a = document.getElementById('demoLink');
+        return a && (a.getAttribute('href') || '').includes('sharecode=' + code);
+      }, SCODE, { timeout: 8000 });
+      check((await sp.getAttribute('#demoLink', 'href')) === '/c/demo_public_2036_mark_ying?sharecode=' + SCODE, '首页「示例胶囊」链接带上分享码');
+      await Promise.all([
+        sp.waitForURL(new RegExp('/c/demo_public_2036_mark_ying\\?sharecode=' + SCODE + '$'), { timeout: 10000 }),
+        sp.click('#demoLink')
+      ]);
+      await waitRevealDone(sp);
+      check(sp.url() === base + '/c/demo_public_2036_mark_ying?sharecode=' + SCODE, '点开示例胶囊后地址栏仍保留分享码（复制到别的电脑也能打开）');
+      await sp.locator('[data-cap-act="home"]').first().click();
+      await sp.waitForSelector('#homeView:not(.hidden)', { timeout: 8000 });
+      check(sp.url() === base + '/?sharecode=' + SCODE, '回到首页后地址栏仍保留分享码，实际 ' + sp.url().replace(base, '') + '…');
+      await sctx.close();
+    }
+
+    /* ============================================================
      * 7. 收尾
      * ============================================================ */
     console.log('\n[7/7] 结果汇总');

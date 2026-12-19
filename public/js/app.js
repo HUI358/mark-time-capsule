@@ -65,6 +65,21 @@
     var parts = String(url).split('/').filter(Boolean);
     return parts.length ? parts[parts.length - 1] : null;
   }
+
+  /* ---------- 公网分享码（托管平台访问口令） ----------
+   * 公网访问地址形如 https://xxx/?sharecode=…：先带分享码打开一次，平台会给这台电脑
+   * 种下访问 cookie；但如果把地址栏里的链接复制给另一台电脑 / 手机，链接里必须带着
+   * sharecode 才放行。所以站内所有页面跳转（/、/c/<token>）与对外链接（NFC 写入地址、
+   * 二维码内容）都自动保留当前位置的 sharecode；本地运行（没有该参数）时保持原样。 */
+  var SHARE_CODE = (function () {
+    try { return new URLSearchParams(location.search).get('sharecode') || ''; } catch (_e) { return ''; }
+  })();
+  function withShare(path) {
+    return C.withShareCode(path, SHARE_CODE);
+  }
+  function shareUrl(path) {
+    return location.origin + withShare(path);
+  }
   function dot(dateStr) { return C.formatDotDate(dateStr); }
   function openYearOf(dateStr) {
     var d = dateStr && C.isValidDateString(dateStr) ? dateStr : C.todayString();
@@ -311,6 +326,7 @@
     window.scrollTo(0, 0);
   }
   function navigate(path) {
+    path = withShare(path);
     if (location.pathname + location.search === path) { route(); return; }
     history.pushState({}, '', path);
     route();
@@ -318,7 +334,7 @@
   function goHome(push) {
     stopChatTimer();
     closeAllModals();
-    if (push !== false && location.pathname !== '/') history.pushState({}, '', '/');
+    if (push !== false && location.pathname !== '/') history.pushState({}, '', withShare('/'));
     showHome();
   }
   function route() {
@@ -331,7 +347,7 @@
     } else if (location.pathname === '/' || location.pathname === '/index.html') {
       showHome();
     } else {
-      history.replaceState({}, '', '/');
+      history.replaceState({}, '', withShare('/'));
       showHome();
     }
   }
@@ -347,7 +363,7 @@
       );
     }
     var demo = $('#demoLink');
-    if (demo) demo.setAttribute('href', '/c/' + C.DEMO_PUBLIC_TOKEN);
+    if (demo) demo.setAttribute('href', withShare('/c/' + C.DEMO_PUBLIC_TOKEN));
   }
 
   /* ============================================================
@@ -386,7 +402,7 @@
   }
   function startFreshBuilder() {
     cancelReveal();
-    if (location.pathname !== '/' || location.search) history.pushState({}, '', '/');
+    if (location.pathname !== '/') history.pushState({}, '', withShare('/'));
     state.capsule = null;
     closeAllModals();
     state.builder = newBuilder();
@@ -398,7 +414,7 @@
   function resumeBuilder() {
     var b = state.builder;
     if (!b) { startFreshBuilder(); return; }
-    if (location.pathname !== '/') history.pushState({}, '', '/');
+    if (location.pathname !== '/') history.pushState({}, '', withShare('/'));
     showView('builder');
     setStage(b.stage);
     if (b.stage === 'chat') {
@@ -412,7 +428,7 @@
   }
   function exitBuilder() {
     stopChatTimer();
-    if (location.pathname !== '/') history.pushState({}, '', '/');
+    if (location.pathname !== '/') history.pushState({}, '', withShare('/'));
     showHome();
     toast(state.builder ? '已经替你留着，想继续时点「继续写这封信」。' : '');
   }
@@ -983,7 +999,7 @@
       state.builder = null;
       state.capsule = { data: res.capsule, pageToken: res.privateToken, ownerToken: res.ownerToken, justSealed: true };
       updateHomeState();
-      history.pushState({}, '', res.privateUrl);
+      history.pushState({}, '', withShare(res.privateUrl));
       showView('capsule');
       renderCapsule({ instant: false, justSealed: true });
       toast('信已封存。它只属于你，默认仅本人可见。');
@@ -1396,7 +1412,7 @@
     if (!sc) return '';
     var c = sc.data;
     var path = target === 'public' && c.publicUrl ? c.publicUrl : c.privateUrl;
-    return location.origin + path;
+    return shareUrl(path);
   }
   function makeQr(url) {
     if (typeof window.qrcode !== 'function') return null;
@@ -1597,7 +1613,7 @@
       var stillValid = sc.pageToken === privateTok || (updated.isPublic && sc.pageToken === tokenFromUrl(updated.publicUrl));
       if (!stillValid) {
         sc.pageToken = privateTok;
-        history.replaceState({}, '', updated.privateUrl);
+        history.replaceState({}, '', withShare(updated.privateUrl));
       }
       closeModal('editModal');
       renderCapsule({ instant: true });

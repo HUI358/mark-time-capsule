@@ -226,3 +226,19 @@ test('progressOf：按已作答的题数计算进度', () => {
   assert.deepEqual(core.progressOf(['有', '', '也有', '']), { done: 2, total: 4, percent: 50 });
   assert.deepEqual(core.progressOf(['1', '2', '3', '4', '多出来的不算']), { done: 4, total: 4, percent: 100 });
 });
+
+test('withShareCode：为站内链接保留公网访问分享码', () => {
+  assert.equal(core.withShareCode('/c/abc', 'CODE1'), '/c/abc?sharecode=CODE1');
+  assert.equal(core.withShareCode('/', 'CODE1'), '/?sharecode=CODE1');
+  assert.equal(core.withShareCode('/c/abc?x=1', 'CODE1'), '/c/abc?x=1&sharecode=CODE1');
+  assert.equal(core.withShareCode('/c/abc#top', 'CODE1'), '/c/abc?sharecode=CODE1#top');
+  // 已有分享码不重复追加（幂等）
+  assert.equal(core.withShareCode('/c/abc?sharecode=CODE1', 'CODE1'), '/c/abc?sharecode=CODE1');
+  assert.equal(core.withShareCode(core.withShareCode('/c/abc', 'CODE1'), 'CODE1'), '/c/abc?sharecode=CODE1');
+  // 没有分享码（本地运行）原样返回
+  assert.equal(core.withShareCode('/c/abc', ''), '/c/abc');
+  assert.equal(core.withShareCode('/c/abc', null), '/c/abc');
+  assert.equal(core.withShareCode('', 'CODE1'), '');
+  // 特殊字符会做 URL 编码
+  assert.equal(core.withShareCode('/c/abc', 'a b&c'), '/c/abc?sharecode=a%20b%26c');
+});
