@@ -1,0 +1,13 @@
+# 运行时数据库（首次启动自动建表；npm run seed 可重建示例胶囊）
+data/*.sqlite
+data/*.sqlite-*
+data/backups/
+
+# 依赖与临时文件
+node_modules/
+.tmp*
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db

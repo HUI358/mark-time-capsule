@@ -1,0 +1,21 @@
+{
+  "name": "mark-time-capsule",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mark 印 · 时间胶囊：聊 3 分钟，把此刻原话整理成写给十年后自己的信，配一张图，封存并可写入 NFC 卡。",
+  "license": "MIT",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning server/server.js",
+    "seed": "node --disable-warning=ExperimentalWarning server/seed.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/core.test.mjs tests/api.test.mjs",
+    "test:e2e": "node --disable-warning=ExperimentalWarning tests/e2e.mjs",
+    "shots": "node --disable-warning=ExperimentalWarning tests/e2e.mjs --shots-only",
+    "db:inspect": "node --disable-warning=ExperimentalWarning scripts/db-inspect.mjs",
+    "db:backup": "node --disable-warning=ExperimentalWarning scripts/db-inspect.mjs backup"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

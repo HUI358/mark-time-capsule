@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#C6532F"/>
+  <rect x="6" y="6" width="52" height="52" rx="11" fill="none" stroke="#FFF6EA" stroke-opacity=".55" stroke-width="2"/>
+  <text x="32" y="45" text-anchor="middle" font-family="'Noto Serif SC','SimSun',serif" font-weight="800" font-size="38" fill="#FFF6EA">印</text>
+</svg>
