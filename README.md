@@ -27,7 +27,7 @@ npm start         # 启动服务 → http://127.0.0.1:8787
 | 右上角 ☀ / ☾ 开关 | 切换浅色 / 深色主题，偏好保存在 `localStorage['mark.theme.v1']` |
 | 右上角「我的胶囊」 | 本机封存过的胶囊列表（凭本机保存的管理钥匙取回） |
 
-可选环境变量：`PORT`（默认 `8787`）、`HOST`（默认 `127.0.0.1`）、`MARK_DB_PATH`（默认 `data/mark.sqlite`）。
+可选环境变量：`PORT`（默认 `8787`）、`HOST`（设置了 `PORT` 时默认 `0.0.0.0` 便于反向代理/云托管，本机直接运行时默认 `127.0.0.1`）、`MARK_DB_PATH`（默认 `data/mark.sqlite`）。
 
 ```bash
 PORT=8790 npm start                       # 换端口

@@ -628,10 +628,12 @@ function createApp(options) {
 
 if (require.main === module) {
   const port = Number(process.env.PORT || 8787);
-  const host = process.env.HOST || '127.0.0.1';
+  // 托管/容器环境会注入 PORT，此时默认绑定 0.0.0.0 以便公网反向代理访问；
+  // 本机直接 `npm start`（未设 PORT）仍只监听 127.0.0.1，避免无意暴露。
+  const host = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
   const app = createApp();
   app.listen(port, host).then(() => {
-    console.log('[mark-time-capsule] 服务已启动：http://' + (host === '0.0.0.0' ? 'localhost' : host) + ':' + port);
+    console.log('[mark-time-capsule] 服务已启动：http://' + (host === '0.0.0.0' ? '0.0.0.0' : host) + ':' + port + (host === '0.0.0.0' ? '（监听全部网卡，可由反向代理转发）' : ''));
     console.log('[mark-time-capsule] 数据库：' + (process.env.MARK_DB_PATH || DEFAULT_DB_PATH));
   }).catch((err) => {
     if (err && err.code === 'EADDRINUSE') {
